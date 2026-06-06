@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReplicaVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #050508;
+    --surface: #0a0a14;
+    --surface2: #0f0f1e;
+    --purple: #9d6fff;
+    --purple-bright: #c084fc;
+    --purple-dim: #3b1d8a;
+    --text: #f0eeff;
+    --muted: #7772a0;
+    --border: #1e1a3a;
+    --accent: #d8b4fe;
+  }
+
+  @keyframes flicker {
+    0%,19%,21%,23%,25%,54%,56%,100% { opacity: 1; }
+    20%,24%,55% { opacity: 0.85; }
+  }
+  @keyframes pulseGlow {
+    0%,100% { text-shadow: 0 0 7px #c084fc, 0 0 18px #9d6fff, 0 0 40px #7c3aed, 0 0 70px #5b21b6; }
+    50% { text-shadow: 0 0 10px #d8b4fe, 0 0 28px #c084fc, 0 0 55px #9d6fff, 0 0 90px #7c3aed; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100vh); }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(120,60,220,0.015) 2px,
+      rgba(120,60,220,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  .neon-text {
+    color: var(--purple-bright);
+    animation: pulseGlow 3s ease-in-out infinite, flicker 8s linear infinite;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.05em;
+  }
+  .neon-white {
+    color: var(--text);
+    text-shadow: 0 0 6px rgba(240,238,255,0.8), 0 0 16px rgba(200,180,255,0.5), 0 0 35px rgba(157,111,255,0.3);
+    animation: flicker 12s linear infinite;
+  }
+  .neon-dim {
+    color: var(--muted);
+    text-shadow: 0 0 8px rgba(119,114,160,0.6), 0 0 20px rgba(157,111,255,0.2);
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5,5,8,0.96);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.9rem;
+    letter-spacing: 0.08em;
+    color: var(--purple-bright);
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+  .logo span {
+    color: var(--text);
+    text-shadow: 0 0 6px rgba(240,238,255,0.8), 0 0 18px rgba(200,180,255,0.4), 0 0 35px rgba(157,111,255,0.25);
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: color 0.2s, text-shadow 0.2s;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover {
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--purple-bright), 0 0 20px var(--purple);
+  }
+  .nav-cta {
+    background: transparent;
+    color: var(--purple-bright);
+    border: 1px solid var(--purple-bright);
+    padding: 0.55rem 1.4rem;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    text-shadow: 0 0 8px var(--purple), 0 0 20px var(--purple-dim);
+    box-shadow: 0 0 10px rgba(157,111,255,0.15), inset 0 0 10px rgba(157,111,255,0.05);
+  }
+  .nav-cta:hover {
+    background: rgba(157,111,255,0.1);
+    box-shadow: 0 0 18px rgba(157,111,255,0.4), inset 0 0 18px rgba(157,111,255,0.1);
+    text-shadow: 0 0 12px var(--purple-bright), 0 0 30px var(--purple);
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 5.5rem 2rem 4.5rem;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.9s ease both;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 500px;
+    background: radial-gradient(ellipse at center, rgba(109,40,217,0.22) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(157,111,255,0.1);
+    border: 1px solid rgba(157,111,255,0.5);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.4rem 1.1rem;
+    border-radius: 100px;
+    margin-bottom: 1.8rem;
+    text-shadow: 0 0 8px var(--purple), 0 0 18px var(--purple-dim);
+    box-shadow: 0 0 14px rgba(157,111,255,0.2), inset 0 0 10px rgba(157,111,255,0.06);
+    animation: fadeUp 0.9s 0.1s ease both;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.2rem, 8vw, 6.2rem);
+    letter-spacing: 0.04em;
+    line-height: 1.0;
+    margin-bottom: 1.4rem;
+    animation: fadeUp 0.9s 0.2s ease both;
+  }
+  .hero h1 .line1 {
+    display: block;
+    color: var(--text);
+    text-shadow: 0 0 6px rgba(240,238,255,0.9), 0 0 20px rgba(200,180,255,0.5), 0 0 40px rgba(157,111,255,0.3);
+    animation: flicker 10s linear infinite;
+  }
+  .hero h1 .line2 {
+    display: block;
+    color: var(--purple-bright);
+    animation: pulseGlow 3s ease-in-out infinite, flicker 7s linear infinite;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 500px;
+    margin: 0 auto 2.8rem;
+    line-height: 1.8;
+    text-shadow: 0 0 8px rgba(119,114,160,0.5), 0 0 18px rgba(157,111,255,0.15);
+    animation: fadeUp 0.9s 0.3s ease both;
+  }
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.9s 0.4s ease both;
+  }
+  .btn-primary {
+    background: rgba(157,111,255,0.12);
+    color: var(--purple-bright);
+    padding: 0.85rem 2.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    border: 1px solid var(--purple-bright);
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px var(--purple), 0 0 25px var(--purple-dim);
+    box-shadow: 0 0 14px rgba(157,111,255,0.2), inset 0 0 12px rgba(157,111,255,0.07);
+  }
+  .btn-primary:hover {
+    background: rgba(157,111,255,0.22);
+    box-shadow: 0 0 28px rgba(157,111,255,0.5), inset 0 0 20px rgba(157,111,255,0.12);
+    transform: translateY(-2px);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    padding: 0.85rem 2.2rem;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 5px rgba(240,238,255,0.6), 0 0 15px rgba(200,180,255,0.2);
+  }
+  .btn-secondary:hover { border-color: var(--purple); transform: translateY(-2px); }
+
+  /* STATS */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 3.5rem;
+    padding: 2.2rem 2rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--purple-bright);
+    display: block;
+    letter-spacing: 0.06em;
+    animation: pulseGlow 3.5s ease-in-out infinite;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 6px rgba(119,114,160,0.5);
+  }
+
+  /* SECTIONS */
+  .section-wrap { padding: 4.5rem 2.5rem; max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--purple-bright);
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 8px var(--purple), 0 0 20px var(--purple-dim);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.6rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+    text-shadow: 0 0 6px rgba(240,238,255,0.8), 0 0 18px rgba(200,180,255,0.4), 0 0 35px rgba(157,111,255,0.2);
+    animation: flicker 15s linear infinite;
+  }
+  .section-sub {
+    color: var(--muted);
+    font-size: 0.93rem;
+    margin-bottom: 2.8rem;
+    max-width: 480px;
+    text-shadow: 0 0 8px rgba(119,114,160,0.5), 0 0 18px rgba(157,111,255,0.1);
+  }
+
+  /* VENDOR CARDS */
+  .vendor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1.25rem;
+  }
+  .vendor-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .vendor-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--purple), var(--purple-bright), var(--purple), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .vendor-card:hover {
+    border-color: rgba(157,111,255,0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 0 20px rgba(157,111,255,0.15), 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .vendor-card:hover::before { opacity: 1; }
+  .vendor-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: rgba(157,111,255,0.1);
+    border: 1px solid rgba(157,111,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 1rem;
+    box-shadow: 0 0 10px rgba(157,111,255,0.1);
+  }
+  .vendor-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 0.2rem;
+    color: var(--text);
+    text-shadow: 0 0 5px rgba(240,238,255,0.6), 0 0 14px rgba(200,180,255,0.2);
+  }
+  .vendor-cat {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    text-shadow: 0 0 6px rgba(119,114,160,0.4);
+  }
+  .vendor-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--purple-bright);
+    letter-spacing: 0.05em;
+    animation: pulseGlow 4s ease-in-out infinite;
+  }
+  .vendor-period {
+    font-size: 11px;
+    color: var(--muted);
+    text-shadow: 0 0 5px rgba(119,114,160,0.4);
+  }
+  .badge-hot {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: rgba(157,111,255,0.15);
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 3px 8px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    border: 1px solid rgba(157,111,255,0.35);
+    text-shadow: 0 0 8px var(--purple), 0 0 16px var(--purple-dim);
+    box-shadow: 0 0 8px rgba(157,111,255,0.15);
+  }
+
+  /* PACKAGES */
+  .package-section {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .package-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .pkg-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 1.75rem;
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative;
+  }
+  .pkg-card:hover { transform: translateY(-5px); box-shadow: 0 0 25px rgba(157,111,255,0.1); }
+  .pkg-card.featured {
+    border-color: rgba(157,111,255,0.6);
+    background: var(--surface2);
+    box-shadow: 0 0 20px rgba(157,111,255,0.12), 0 0 50px rgba(157,111,255,0.06);
+  }
+  .pkg-card.featured:hover {
+    box-shadow: 0 0 35px rgba(157,111,255,0.25), 0 0 70px rgba(157,111,255,0.1);
+  }
+  .pkg-featured-badge {
+    position: absolute;
+    top: -13px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--purple);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 16px;
+    border-radius: 100px;
+    white-space: nowrap;
+    text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    box-shadow: 0 0 14px rgba(157,111,255,0.5);
+  }
+  .pkg-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.07em;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+    text-shadow: 0 0 6px rgba(240,238,255,0.7), 0 0 16px rgba(200,180,255,0.3), 0 0 32px rgba(157,111,255,0.2);
+    animation: flicker 18s linear infinite;
+  }
+  .pkg-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 5px rgba(119,114,160,0.4);
+  }
+  .pkg-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--purple-bright);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 0.2rem;
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+  .pkg-price-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+    text-shadow: 0 0 5px rgba(119,114,160,0.4);
+  }
+  .pkg-features {
+    list-style: none;
+    margin-bottom: 2rem;
+  }
+  .pkg-features li {
+    font-size: 13px;
+    padding: 0.45rem 0;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    text-shadow: 0 0 5px rgba(119,114,160,0.4);
+  }
+  .pkg-features li:last-child { border-bottom: none; }
+  .pkg-features li .check {
+    color: var(--purple-bright);
+    font-size: 14px;
+    flex-shrink: 0;
+    text-shadow: 0 0 8px var(--purple), 0 0 18px var(--purple-dim);
+  }
+  .pkg-btn {
+    width: 100%;
+    padding: 0.85rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-shadow: 0 0 5px rgba(240,238,255,0.5), 0 0 12px rgba(200,180,255,0.2);
+  }
+  .pkg-btn:hover { border-color: var(--purple); color: var(--accent); text-shadow: 0 0 10px var(--purple), 0 0 22px var(--purple-dim); }
+  .pkg-card.featured .pkg-btn {
+    background: rgba(157,111,255,0.15);
+    border-color: var(--purple-bright);
+    color: var(--purple-bright);
+    text-shadow: 0 0 10px var(--purple), 0 0 25px var(--purple-dim);
+    box-shadow: 0 0 14px rgba(157,111,255,0.2), inset 0 0 12px rgba(157,111,255,0.07);
+  }
+  .pkg-card.featured .pkg-btn:hover {
+    background: rgba(157,111,255,0.25);
+    box-shadow: 0 0 25px rgba(157,111,255,0.4), inset 0 0 20px rgba(157,111,255,0.12);
+  }
+
+  /* HOW IT WORKS */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+    counter-reset: steps;
+  }
+  .step {
+    counter-increment: steps;
+    padding: 1.75rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    position: relative;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .step:hover {
+    border-color: rgba(157,111,255,0.4);
+    box-shadow: 0 0 18px rgba(157,111,255,0.1);
+  }
+  .step::before {
+    content: counter(steps, decimal-leading-zero);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: rgba(157,111,255,0.08);
+    position: absolute;
+    top: 1rem; right: 1.25rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+  .step-icon { font-size: 22px; margin-bottom: 1rem; }
+  .step h3 {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+    text-shadow: 0 0 5px rgba(240,238,255,0.6), 0 0 14px rgba(200,180,255,0.2);
+  }
+  .step p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    text-shadow: 0 0 6px rgba(119,114,160,0.4);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2.5rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    background: var(--surface);
+    text-shadow: 0 0 6px rgba(119,114,160,0.4);
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--purple-bright);
+    margin-bottom: 0.85rem;
+    letter-spacing: 0.08em;
+    display: block;
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+  .footer-links {
+    display: flex;
+    gap: 1.75rem;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+  .footer-links a:hover {
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--purple), 0 0 20px var(--purple-dim);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Replica<span>Vault</span></div>
+  <ul class="nav-links">
+    <li><a href="#">Vendors</a></li>
+    <li><a href="#">Packages</a></li>
+    <li><a href="#">How It Works</a></li>
+    <li><a href="#">Reviews</a></li>
+  </ul>
+  <button class="nav-cta">Get Access</button>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">🔐 Exclusive Vendor Network</div>
+  <h1>
+    <span class="line1">Your Gateway to</span>
+    <span class="line2">Premium Replicas</span>
+  </h1>
+  <p>Access trusted vendor guides for colognes, designer clothing, tech, and more — sourced, tested, and curated for serious buyers.</p>
+  <div class="hero-btns">
+    <button class="btn-primary">Browse Vendor Guides</button>
+    <button class="btn-secondary">View Packages ↓</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Verified Vendors</span></div>
+  <div class="stat"><span class="stat-num">12K+</span><span class="stat-label">Happy Buyers</span></div>
+  <div class="stat"><span class="stat-num">6</span><span class="stat-label">Categories</span></div>
+  <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Support Access</span></div>
+</div>
+
+<div class="section-wrap">
+  <div class="section-tag">Browse by Category</div>
+  <div class="section-title">Individual Vendor Guides</div>
+  <div class="section-sub">Purchase access to a single vendor guide. Each guide includes sourcing links, quality ratings, and ordering tips.</div>
+  <div class="vendor-grid">
+    <div class="vendor-card">
+      <div class="badge-hot">Hot</div>
+      <div class="vendor-icon">🌸</div>
+      <div class="vendor-name">Cologne & Fragrance</div>
+      <div class="vendor-cat">1:1 Designer Dupes</div>
+      <div class="vendor-price">$15</div>
+      <div class="vendor-period">one-time access</div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-icon">👟</div>
+      <div class="vendor-name">Sneakers & Shoes</div>
+      <div class="vendor-cat">Nike, Jordan, Yeezy & more</div>
+      <div class="vendor-price">$20</div>
+      <div class="vendor-period">one-time access</div>
+    </div>
+    <div class="vendor-card">
+      <div class="badge-hot">New</div>
+      <div class="vendor-icon">👔</div>
+      <div class="vendor-name">Designer Clothing</div>
+      <div class="vendor-cat">Luxury & Streetwear</div>
+      <div class="vendor-price">$20</div>
+      <div class="vendor-period">one-time access</div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-icon">⌚</div>
+      <div class="vendor-name">Watches & Jewelry</div>
+      <div class="vendor-cat">Rolex, AP, Cartier dupes</div>
+      <div class="vendor-price">$25</div>
+      <div class="vendor-period">one-time access</div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-icon">📱</div>
+      <div class="vendor-name">Tech & Electronics</div>
+      <div class="vendor-cat">Accessories, gadgets & more</div>
+      <div class="vendor-price">$20</div>
+      <div class="vendor-period">one-time access</div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-icon">👜</div>
+      <div class="vendor-name">Bags & Accessories</div>
+      <div class="vendor-cat">LV, Gucci, Prada & more</div>
+      <div class="vendor-price">$20</div>
+      <div class="vendor-period">one-time access</div>
+    </div>
+  </div>
+</div>
+
+<div class="package-section">
+  <div class="section-wrap">
+    <div class="section-tag">Best Value</div>
+    <div class="section-title">Bundle Packages</div>
+    <div class="section-sub">Get multiple vendor categories at a discounted rate. The more you bundle, the more you save.</div>
+    <div class="package-grid">
+      <div class="pkg-card">
+        <div class="pkg-name">Starter</div>
+        <div class="pkg-desc">Pick any 2 vendor categories</div>
+        <div class="pkg-price">$30</div>
+        <div class="pkg-price-note">one-time · save ~$10</div>
+        <ul class="pkg-features">
+          <li><span class="check">✦</span> 2 vendor guides of your choice</li>
+          <li><span class="check">✦</span> Sourcing links included</li>
+          <li><span class="check">✦</span> Quality tier ratings</li>
+          <li><span class="check">✦</span> Basic ordering tips</li>
+        </ul>
+        <button class="pkg-btn">Get Starter</button>
+      </div>
+      <div class="pkg-card featured">
+        <div class="pkg-featured-badge">Most Popular</div>
+        <div class="pkg-name">Vault</div>
+        <div class="pkg-desc">All 6 vendor categories</div>
+        <div class="pkg-price">$75</div>
+        <div class="pkg-price-note">one-time · save $45+</div>
+        <ul class="pkg-features">
+          <li><span class="check">✦</span> All 6 vendor guides</li>
+          <li><span class="check">✦</span> Priority sourcing links</li>
+          <li><span class="check">✦</span> Full quality breakdowns</li>
+          <li><span class="check">✦</span> Ordering & customs tips</li>
+          <li><span class="check">✦</span> Updates for 6 months</li>
+        </ul>
+        <button class="pkg-btn">Get Vault Access</button>
+      </div>
+      <div class="pkg-card">
+        <div class="pkg-name">Pro</div>
+        <div class="pkg-desc">Pick any 4 vendor categories</div>
+        <div class="pkg-price">$55</div>
+        <div class="pkg-price-note">one-time · save ~$25</div>
+        <ul class="pkg-features">
+          <li><span class="check">✦</span> 4 vendor guides of your choice</li>
+          <li><span class="check">✦</span> Full sourcing links</li>
+          <li><span class="check">✦</span> Quality tier ratings</li>
+          <li><span class="check">✦</span> Ordering & customs tips</li>
+        </ul>
+        <button class="pkg-btn">Get Pro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-wrap">
+  <div class="section-tag">Simple Process</div>
+  <div class="section-title">How It Works</div>
+  <div class="section-sub">Get connected to the best vendors in minutes.</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-icon">🛒</div>
+      <h3>Choose Your Access</h3>
+      <p>Pick individual vendor guides or grab a bundle for maximum value.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">💳</div>
+      <h3>Secure Checkout</h3>
+      <p>Pay once, no subscriptions. Your guide is delivered instantly after payment.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">📋</div>
+      <h3>Get Your Guide</h3>
+      <p>Receive detailed vendor info, direct links, quality grades, and ordering instructions.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">📦</div>
+      <h3>Shop with Confidence</h3>
+      <p>Order directly from verified vendors knowing exactly what to expect.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span class="footer-logo">ReplicaVault</span>
+  <div class="footer-links">
+    <a href="#">Home</a>
+    <a href="#">Vendors</a>
+    <a href="#">Packages</a>
+    <a href="#">FAQ</a>
+    <a href="#">Contact</a>
+    <a href="#">Disclaimer</a>
+  </div>
+  <p>© 2026 ReplicaVault. For informational purposes only.</p>
+</footer>
+
+</body>
+</html>

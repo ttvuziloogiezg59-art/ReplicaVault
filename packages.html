@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Packages — ReplicaVault</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+@keyframes pulseGlowBox {
+  0%,100% { box-shadow: 0 0 10px rgba(157,111,255,0.2), 0 0 30px rgba(157,111,255,0.08); }
+  50% { box-shadow: 0 0 20px rgba(157,111,255,0.35), 0 0 50px rgba(157,111,255,0.15); }
+}
+.page-hero { padding: 4rem 2.5rem 2.5rem; text-align: center; position: relative; }
+.page-hero::after { content: ''; position: absolute; top: -80px; left: 50%; transform: translateX(-50%); width: 600px; height: 400px; background: radial-gradient(ellipse, rgba(109,40,217,0.18) 0%, transparent 70%); pointer-events: none; }
+.page-hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem,6vw,4.5rem); letter-spacing: 0.05em; color: var(--purple-bright); animation: pulseGlow 3s ease-in-out infinite; margin-bottom: 0.75rem; }
+.page-hero p { color: var(--muted); max-width: 500px; margin: 0 auto; text-shadow: 0 0 8px rgba(119,114,160,0.5); }
+
+.wrap { padding: 3rem 2.5rem 5rem; max-width: 1100px; margin: 0 auto; }
+
+/* PACKAGE CARDS */
+.pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.75rem; margin-bottom: 4rem; }
+.pkg {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 2.25rem 2rem;
+  position: relative; transition: transform 0.25s, box-shadow 0.25s;
+  animation: fadeUp 0.6s ease both;
+}
+.pkg:hover { transform: translateY(-5px); }
+.pkg.featured { border-color: rgba(157,111,255,0.6); background: var(--surface2); animation: pulseGlowBox 3s ease-in-out infinite, fadeUp 0.6s ease both; }
+.pkg-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--purple); color: white; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 16px; border-radius: 100px; white-space: nowrap; box-shadow: 0 0 14px rgba(157,111,255,0.5); }
+.pkg-name { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.07em; color: var(--text); text-shadow: 0 0 6px rgba(240,238,255,0.7), 0 0 16px rgba(200,180,255,0.3); animation: flicker 18s linear infinite; }
+.pkg-sub { font-size: 12px; color: var(--muted); margin-bottom: 1.5rem; }
+.pkg-price-row { display: flex; align-items: flex-end; gap: 0.5rem; margin-bottom: 0.25rem; }
+.pkg-price { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; color: var(--purple-bright); line-height: 1; animation: pulseGlow 3s ease-in-out infinite; }
+.pkg-save { background: rgba(157,111,255,0.15); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(157,111,255,0.3); margin-bottom: 0.5rem; text-shadow: 0 0 6px var(--purple); }
+.pkg-note { font-size: 11px; color: var(--muted); margin-bottom: 1.75rem; }
+.pkg-features { list-style: none; margin-bottom: 2rem; }
+.pkg-features li { font-size: 13px; color: var(--muted); padding: 0.5rem 0; display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--border); }
+.pkg-features li:last-child { border-bottom: none; }
+.pkg-features li .dot { color: var(--purple-bright); flex-shrink: 0; text-shadow: 0 0 8px var(--purple); }
+.pkg-select-btn {
+  width: 100%; padding: 0.9rem; border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px;
+  cursor: pointer; transition: all 0.25s;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text); letter-spacing: 0.06em; text-transform: uppercase;
+  text-shadow: 0 0 5px rgba(240,238,255,0.4);
+}
+.pkg-select-btn:hover { border-color: var(--purple); color: var(--accent); text-shadow: 0 0 10px var(--purple); }
+.pkg.featured .pkg-select-btn { background: rgba(157,111,255,0.15); border-color: var(--purple-bright); color: var(--purple-bright); text-shadow: 0 0 10px var(--purple); box-shadow: 0 0 14px rgba(157,111,255,0.2); }
+.pkg.featured .pkg-select-btn:hover { background: rgba(157,111,255,0.25); box-shadow: 0 0 28px rgba(157,111,255,0.4); }
+
+/* CATEGORY PICKER (shown when Starter/Pro selected) */
+.picker-section { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 3rem; animation: fadeUp 0.5s ease both; }
+.picker-section.visible { display: block; }
+.picker-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--text); margin-bottom: 0.4rem; text-shadow: 0 0 6px rgba(240,238,255,0.7); }
+.picker-sub { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+.cat-item {
+  border: 1px solid var(--border); border-radius: 10px; padding: 1rem;
+  cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center;
+}
+.cat-item:hover { border-color: var(--purple); background: rgba(157,111,255,0.05); }
+.cat-item.selected { border-color: var(--purple-bright); background: rgba(157,111,255,0.12); box-shadow: 0 0 12px rgba(157,111,255,0.2); }
+.cat-item .ci { font-size: 1.8rem; }
+.cat-item .cn { font-size: 12px; font-weight: 600; color: var(--text); }
+.cat-item .cp { font-size: 11px; color: var(--muted); }
+.cat-item.selected .cn { color: var(--accent); text-shadow: 0 0 6px var(--purple); }
+.picker-status { font-size: 13px; color: var(--muted); margin-bottom: 1.25rem; }
+.picker-status span { color: var(--purple-bright); font-weight: 700; text-shadow: 0 0 8px var(--purple); }
+
+/* ORDER SUMMARY */
+.order-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 3rem; }
+.order-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--text); margin-bottom: 1.5rem; text-shadow: 0 0 6px rgba(240,238,255,0.7); display: flex; align-items: center; gap: 0.5rem; }
+.order-items { margin-bottom: 1.5rem; }
+.order-item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.order-item:last-child { border-bottom: none; }
+.order-item-name { color: var(--text); display: flex; align-items: center; gap: 0.5rem; }
+.order-item-price { color: var(--purple-bright); font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; animation: pulseGlow 4s ease-in-out infinite; }
+.order-total-row { display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--border); }
+.order-total-label { font-weight: 600; font-size: 15px; color: var(--text); text-shadow: 0 0 5px rgba(240,238,255,0.5); }
+.order-total-price { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--purple-bright); animation: pulseGlow 3s ease-in-out infinite; }
+.checkout-btn {
+  width: 100%; padding: 1rem; border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 15px;
+  cursor: pointer; transition: all 0.25s; letter-spacing: 0.07em; text-transform: uppercase;
+  background: rgba(157,111,255,0.15); border: 1px solid var(--purple-bright);
+  color: var(--purple-bright); text-shadow: 0 0 10px var(--purple);
+  box-shadow: 0 0 18px rgba(157,111,255,0.2);
+}
+.checkout-btn:hover { background: rgba(157,111,255,0.28); box-shadow: 0 0 32px rgba(157,111,255,0.45); transform: translateY(-2px); }
+
+/* COMPARE TABLE */
+.compare-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.06em; color: var(--purple-bright); text-align: left; padding: 0.75rem 1rem; border-bottom: 2px solid var(--border); text-shadow: 0 0 8px var(--purple); }
+th:first-child { color: var(--muted); }
+td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); color: var(--muted); }
+tr:last-child td { border-bottom: none; }
+td:first-child { font-weight: 600; color: var(--text); font-size: 13px; text-shadow: 0 0 5px rgba(240,238,255,0.4); }
+.yes { color: var(--purple-bright); text-shadow: 0 0 6px var(--purple); font-size: 16px; }
+.no { color: #3a3560; }
+tr:hover td { background: rgba(157,111,255,0.04); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">Replica<span>Vault</span></a>
+  <ul class="nav-links">
+    <li><a href="vendors.html">Vendors</a></li>
+    <li><a href="packages.html" class="active">Packages</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="how-it-works.html#faq">FAQ</a></li>
+  </ul>
+  <a href="packages.html" class="nav-cta">Get Access</a>
+</nav>
+
+<div class="page-hero">
+  <div style="font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--purple-bright);margin-bottom:0.5rem;text-shadow:0 0 8px var(--purple);">One-Time Payment · No Subscription</div>
+  <h1>Choose Your Package</h1>
+  <p>Pick a bundle and save, or buy individual guides below. All guides delivered instantly.</p>
+</div>
+
+<div class="wrap">
+  <!-- PACKAGE CARDS -->
+  <div class="pkg-grid">
+    <div class="pkg" style="animation-delay:0.05s">
+      <div class="pkg-name">Starter</div>
+      <div class="pkg-sub">Pick any 2 vendor categories</div>
+      <div class="pkg-price-row">
+        <div class="pkg-price">$30</div>
+        <div class="pkg-save">Save $10</div>
+      </div>
+      <div class="pkg-note">one-time payment</div>
+      <ul class="pkg-features">
+        <li><span class="dot">✦</span> 2 vendor guides of your choice</li>
+        <li><span class="dot">✦</span> Sourcing links included</li>
+        <li><span class="dot">✦</span> Quality tier ratings</li>
+        <li><span class="dot">✦</span> Basic ordering tips</li>
+      </ul>
+      <button class="pkg-select-btn" onclick="selectPackage('starter', 2)">Select Starter</button>
+    </div>
+
+    <div class="pkg featured" style="animation-delay:0.1s">
+      <div class="pkg-badge">Most Popular</div>
+      <div class="pkg-name">Vault</div>
+      <div class="pkg-sub">All 6 vendor categories</div>
+      <div class="pkg-price-row">
+        <div class="pkg-price">$75</div>
+        <div class="pkg-save">Save $45+</div>
+      </div>
+      <div class="pkg-note">one-time payment</div>
+      <ul class="pkg-features">
+        <li><span class="dot">✦</span> All 6 vendor guides</li>
+        <li><span class="dot">✦</span> Priority sourcing links</li>
+        <li><span class="dot">✦</span> Full quality breakdowns</li>
+        <li><span class="dot">✦</span> Ordering & customs tips</li>
+        <li><span class="dot">✦</span> 6-month guide updates</li>
+        <li><span class="dot">✦</span> Priority support access</li>
+      </ul>
+      <button class="pkg-select-btn" onclick="selectPackage('vault', 6)">Get Vault — $75</button>
+    </div>
+
+    <div class="pkg" style="animation-delay:0.15s">
+      <div class="pkg-name">Pro</div>
+      <div class="pkg-sub">Pick any 4 vendor categories</div>
+      <div class="pkg-price-row">
+        <div class="pkg-price">$55</div>
+        <div class="pkg-save">Save $25</div>
+      </div>
+      <div class="pkg-note">one-time payment</div>
+      <ul class="pkg-features">
+        <li><span class="dot">✦</span> 4 vendor guides of your choice</li>
+        <li><span class="dot">✦</span> Full sourcing links</li>
+        <li><span class="dot">✦</span> Quality tier ratings</li>
+        <li><span class="dot">✦</span> Ordering & customs tips</li>
+        <li><span class="dot">✦</span> 3-month guide updates</li>
+      </ul>
+      <button class="pkg-select-btn" onclick="selectPackage('pro', 4)">Select Pro</button>
+    </div>
+  </div>
+
+  <!-- CATEGORY PICKER -->
+  <div class="picker-section" id="pickerSection">
+    <div class="picker-title" id="pickerTitle">Choose Your Categories</div>
+    <div class="picker-sub" id="pickerSub">Select the vendor guides you want access to.</div>
+    <div class="cat-grid">
+      <div class="cat-item" onclick="toggleCat(this, 'Cologne & Fragrance', 15)" data-price="15">
+        <div class="ci">🌸</div><div class="cn">Cologne & Fragrance</div><div class="cp">$15 value</div>
+      </div>
+      <div class="cat-item" onclick="toggleCat(this, 'Sneakers & Shoes', 20)" data-price="20">
+        <div class="ci">👟</div><div class="cn">Sneakers & Shoes</div><div class="cp">$20 value</div>
+      </div>
+      <div class="cat-item" onclick="toggleCat(this, 'Designer Clothing', 20)" data-price="20">
+        <div class="ci">👔</div><div class="cn">Designer Clothing</div><div class="cp">$20 value</div>
+      </div>
+      <div class="cat-item" onclick="toggleCat(this, 'Watches & Jewelry', 25)" data-price="25">
+        <div class="ci">⌚</div><div class="cn">Watches & Jewelry</div><div class="cp">$25 value</div>
+      </div>
+      <div class="cat-item" onclick="toggleCat(this, 'Tech & Electronics', 20)" data-price="20">
+        <div class="ci">📱</div><div class="cn">Tech & Electronics</div><div class="cp">$20 value</div>
+      </div>
+      <div class="cat-item" onclick="toggleCat(this, 'Bags & Accessories', 20)" data-price="20">
+        <div class="ci">👜</div><div class="cn">Bags & Accessories</div><div class="cp">$20 value</div>
+      </div>
+    </div>
+    <div class="picker-status" id="pickerStatus">Select <span id="remainCount">2</span> more category(ies)</div>
+    <button class="btn-primary" id="confirmPickBtn" style="opacity:0.4;pointer-events:none" onclick="confirmSelection()">Confirm Selection</button>
+  </div>
+
+  <!-- ORDER SUMMARY -->
+  <div class="order-box" id="orderBox" style="display:none">
+    <div class="order-title">🛒 Order Summary</div>
+    <div class="order-items" id="orderItems"></div>
+    <div class="order-total-row">
+      <div class="order-total-label">Total</div>
+      <div class="order-total-price" id="orderTotal">$0</div>
+    </div>
+    <br>
+    <button class="checkout-btn" onclick="showCheckout()">Proceed to Checkout →</button>
+  </div>
+
+  <!-- COMPARE TABLE -->
+  <div class="section-tag">Compare</div>
+  <div class="section-title">Package Comparison</div>
+  <div class="section-sub" style="margin-bottom:1.5rem">See exactly what's included in each tier.</div>
+  <div class="compare-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Starter</th>
+          <th>Pro</th>
+          <th>Vault</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Vendor guides included</td><td>2 of 6</td><td>4 of 6</td><td>All 6</td></tr>
+        <tr><td>Sourcing links</td><td class="yes">✦</td><td class="yes">✦</td><td class="yes">✦</td></tr>
+        <tr><td>Quality tier ratings</td><td class="yes">✦</td><td class="yes">✦</td><td class="yes">✦</td></tr>
+        <tr><td>Ordering & customs tips</td><td class="no">—</td><td class="yes">✦</td><td class="yes">✦</td></tr>
+        <tr><td>QC photo guide</td><td class="no">—</td><td class="yes">✦</td><td class="yes">✦</td></tr>
+        <tr><td>Guide updates</td><td class="no">—</td><td>3 months</td><td>6 months</td></tr>
+        <tr><td>Priority support</td><td class="no">—</td><td class="no">—</td><td class="yes">✦</td></tr>
+        <tr><td>Price</td><td>$30</td><td>$55</td><td>$75</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  <a href="index.html" class="footer-logo">ReplicaVault</a>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="vendors.html">Vendors</a>
+    <a href="packages.html">Packages</a>
+    <a href="how-it-works.html">How It Works</a>
+    <a href="how-it-works.html#faq">FAQ</a>
+  </div>
+  <p>© 2026 ReplicaVault. For informational purposes only.</p>
+</footer>
+
+<script>
+let currentPkg = null, maxSelect = 0, selected = [];
+
+function selectPackage(pkg, max) {
+  currentPkg = pkg; maxSelect = max; selected = [];
+  document.querySelectorAll('.cat-item').forEach(c => c.classList.remove('selected'));
+  const prices = { starter: 30, pro: 55, vault: 75 };
+  const names = { starter: 'Starter Package', pro: 'Pro Package', vault: 'Vault Package — All 6 Guides' };
+
+  if (pkg === 'vault') {
+    document.getElementById('pickerSection').classList.remove('visible');
+    document.getElementById('orderBox').style.display = 'block';
+    document.getElementById('orderItems').innerHTML = `<div class="order-item"><div class="order-item-name">📦 ${names.vault}</div><div class="order-item-price">$75</div></div>`;
+    document.getElementById('orderTotal').textContent = '$75';
+  } else {
+    document.getElementById('orderBox').style.display = 'none';
+    document.getElementById('pickerTitle').textContent = `Choose ${max} Categories`;
+    document.getElementById('pickerSub').textContent = `Select exactly ${max} vendor guides included in your ${pkg} package.`;
+    document.getElementById('remainCount').textContent = max;
+    document.getElementById('confirmPickBtn').style.opacity = '0.4';
+    document.getElementById('confirmPickBtn').style.pointerEvents = 'none';
+    document.getElementById('pickerSection').classList.add('visible');
+    document.getElementById('pickerSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function toggleCat(el, name, price) {
+  if (!currentPkg || currentPkg === 'vault') return;
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    selected = selected.filter(s => s.name !== name);
+  } else {
+    if (selected.length >= maxSelect) return;
+    el.classList.add('selected');
+    selected.push({ name, price });
+  }
+  const remain = maxSelect - selected.length;
+  document.getElementById('remainCount').textContent = remain;
+  document.getElementById('pickerStatus').innerHTML = remain > 0
+    ? `Select <span id="remainCount">${remain}</span> more category(ies)`
+    : `<span style="color:var(--purple-bright);text-shadow:0 0 8px var(--purple)">✦ Perfect! Hit Confirm to continue</span>`;
+  const ready = selected.length === maxSelect;
+  document.getElementById('confirmPickBtn').style.opacity = ready ? '1' : '0.4';
+  document.getElementById('confirmPickBtn').style.pointerEvents = ready ? 'auto' : 'none';
+}
+
+function confirmSelection() {
+  const prices = { starter: 30, pro: 55 };
+  const total = prices[currentPkg];
+  let html = selected.map(s => `<div class="order-item"><div class="order-item-name">📄 ${s.name}</div><div class="order-item-price">Included</div></div>`).join('');
+  html += `<div class="order-item"><div class="order-item-name" style="font-weight:700">📦 ${currentPkg.charAt(0).toUpperCase()+currentPkg.slice(1)} Package</div><div class="order-item-price">$${total}</div></div>`;
+  document.getElementById('orderItems').innerHTML = html;
+  document.getElementById('orderTotal').textContent = `$${total}`;
+  document.getElementById('orderBox').style.display = 'block';
+  document.getElementById('orderBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showCheckout() {
+  alert('💳 Checkout integration coming soon!\n\nConnect Stripe or your preferred payment processor here.');
+}
+</script>
+</body>
+</html>
